@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Users list</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f7fb;
+        }
+
+        .card-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        table th {
+            background: #111827 !important;
+            color: white;
+            text-align: center;
+        }
+
+        table td {
+            text-align: center;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+    <div class="card-box">
+
+        <!-- HEADER -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h4 class="mb-0">👥 Users Management</h4>
+
+            <div>
+                <span class="badge bg-primary me-2">
+                    Total: <%= users.length %>
+                </span>
+
+                <a href="/admin" class="btn btn-secondary btn-sm">
+                    Back to Admin
+                </a>
+            </div>
+
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover table-striped align-middle">
+
+                <!-- TABLE HEADER -->
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>#</th>
+                        <th>Full Name</th>
+                        <th>Phone</th>
+                        <th>Location</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% users.forEach((user, index) => { %>
+
+                        <tr>
+
+                            <td><%= index + 1 %></td>
+
+                            <td>
+                                <input class="form-control" id="name-<%= user.id %>" value="<%= user.full_name %>">
+                            </td>
+
+                            <td>
+                                <input class="form-control" id="phone-<%= user.id %>" value="<%= user.phone %>">
+                            </td>
+
+                            <td>
+                                <input class="form-control" id="location-<%= user.id %>" value="<%= user.location || '' %>">
+                            </td>
+
+                            <td>
+                                <select class="form-control" id="role-<%= user.id %>">
+
+                                    <option value="rider" <%= user.role === 'rider' ? 'selected' : '' %>>Rider</option>
+                                    <option value="admin" <%= user.role === 'admin' ? 'selected' : '' %>>Admin</option>
+                                    <option value="investor" <%= user.role === 'investor' ? 'selected' : '' %>>Investor</option>
+
+                                </select>
+                            </td>
+
+                            <td>
+
+                                <!-- UPDATE BUTTON -->
+                                <button class="btn btn-sm btn-success"
+                                    onclick="updateUser(<%= user.id %>)">
+                                    Update
+                                </button>
+
+                                <!-- DELETE BUTTON -->
+                                <a href="/user/delete/<%= user.id %>"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Delete this user?')">
+                                    Delete
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    <% }) %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JS -->
+<script>
+
+function updateUser(id) {
+
+    const data = {
+        full_name: document.getElementById("name-" + id).value,
+        phone: document.getElementById("phone-" + id).value,
+        location: document.getElementById("location-" + id).value,
+        role: document.getElementById("role-" + id).value
+    };
+
+    fetch("/users/update/" + id, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(res => {
+
+        if (res.success) {
+            alert("User updated successfully!");
+        } else {
+            alert("Update failed!");
+        }
+
+    })
+    .catch(err => {
+        console.log(err);
+        alert("Server error!");
+    });
+}
+
+</script>
+
+</body>
+</html>

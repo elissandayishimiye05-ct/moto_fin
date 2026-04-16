@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Loan Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fb;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .table th {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3> Loan Management</h3>
+        <a href="/admin" class="btn btn-outline-primary btn-sm">
+             Back to Admin
+        </a>
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="card p-3">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle text-center">
+
+                <thead>
+                    <tr>
+                        <th>Rider</th>
+                        <th>Amount</th>
+                        <th>Plan</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                <% loans.forEach(loan => { %>
+
+                    <tr>
+
+                        <!-- Rider -->
+                        <td class="fw-semibold text-primary">
+                            <%= loan.full_name %>
+                        </td>
+
+                        <!-- Amount -->
+                        <td>
+                            <span class="fw-bold">
+                                <%= loan.total_amount %> RWF
+                            </span>
+                        </td>
+
+                        <!-- Plan -->
+                        <td>
+                            <span class="badge bg-secondary">
+                                <%= loan.repayment_plan %>
+                            </span>
+                        </td>
+
+                        <!-- Duration -->
+                        <td>
+                            <%= loan.duration_days %> days
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+
+                            <% if(loan.status === 'pending') { %>
+                                <span class="badge bg-warning text-dark">Pending</span>
+
+                            <% } else if(loan.status === 'approved') { %>
+                                <span class="badge bg-primary">Approved</span>
+
+                            <% } else if(loan.status === 'rejected') { %>
+                                <span class="badge bg-danger">Rejected</span>
+
+                            <% } else if(loan.status === 'completed') { %>
+                                <span class="badge bg-success">Completed</span>
+
+                            <% } else { %>
+                                <span class="badge bg-dark"><%= loan.status %></span>
+                            <% } %>
+
+                        </td>
+
+                        <!-- DATE -->
+                        <td>
+                            <%= new Date(loan.created_at).toLocaleString() %>
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td>
+
+                            <% if(loan.status === 'pending') { %>
+
+                                <a href="/loans/approve/<%= loan.id %>" 
+                                   class="btn btn-success btn-sm"
+                                   onclick="return confirm('Approve this loan?')">
+                                    Approve
+                                </a>
+
+                                <a href="/loans/reject/<%= loan.id %>" 
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Reject this loan?')">
+                                    Reject
+                                </a>
+
+                            <% } else { %>
+
+                                <span class="text-muted">No Action</span>
+
+                            <% } %>
+
+                        </td>
+
+                    </tr>
+
+                <% }) %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
